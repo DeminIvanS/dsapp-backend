@@ -1,6 +1,5 @@
 package org.dance.dsappbackend.scheduler;
 
-import lombok.extern.slf4j.Slf4j;
 import org.dance.dsappbackend.service.ChargeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

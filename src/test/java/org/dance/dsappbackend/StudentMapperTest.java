@@ -6,13 +6,13 @@ import org.dance.dsappbackend.dto.StudentDto;
 import org.dance.dsappbackend.entity.Student;
 import org.dance.dsappbackend.entity.User;
 import org.dance.dsappbackend.mapper.StudentMapper;
-
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 
 public class StudentMapperTest {
@@ -69,16 +69,16 @@ public class StudentMapperTest {
 
         // Then
         assertNotNull(result);
-        assertEquals(42L, result.getId());
-        assertEquals(2L, result.getUserId(), "ok");
-        assertEquals("vova", result.getFirstName());
-        assertEquals("petrov", result.getLastName());
-        assertEquals("vasil'evich", result.getPatronymic());
-        assertEquals(LocalDate.of(2019, 1, 1), result.getBirthdate());
-        assertEquals("Vasily", result.getParentName());
-        assertEquals("+79991234567", result.getPhone());
-        assertEquals("telega", result.getReferralSource());
-        assertEquals(now, result.getCreatedAt());
+        assertEquals(42L, result.id());
+        assertEquals(2L, result.userId(), "ok");
+        assertEquals("vova", result.firstName());
+        assertEquals("petrov", result.lastName());
+        assertEquals("vasil'evich", result.patronymic());
+        assertEquals(LocalDate.of(2019, 1, 1), result.birthdate());
+        assertEquals("Vasily", result.parentName());
+        assertEquals("+79991234567", result.phone());
+        assertEquals("telega", result.referralSource());
+        assertEquals(now, result.createdAt());
     }
 
 }
