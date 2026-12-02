@@ -1,12 +1,14 @@
 package org.dance.dsappbackend.service;
 
 import jakarta.persistence.EntityNotFoundException;
+import org.dance.dsappbackend.dto.MonthlyChargeStudentProjection;
 import org.dance.dsappbackend.entity.*;
 import org.dance.dsappbackend.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 public class ChargeService {
@@ -34,30 +36,25 @@ public class ChargeService {
         if (period == null) {
             throw new IllegalArgumentException("Расчетный период обязателен");
         }
-
-        Student student = studentRepository.findById(studentId)
+        studentRepository.findById(studentId)
                 .orElseThrow(() -> new EntityNotFoundException("Student not found"));
 
         SubscriptionPlan plan = planRepository.findById(planId)
                 .orElseThrow(() -> new EntityNotFoundException("Subscription plan not found"));
-
         if (!plan.isActive()) {
             throw new IllegalArgumentException("Нельзя начислить архивный тариф");
         }
 
-        Group group = null;
         if (groupId != null) {
-            group = groupRepository.findById(groupId)
+            groupRepository.findById(groupId)
                     .orElseThrow(() -> new EntityNotFoundException("Group not found"));
         }
-
         User admin = userRepository.findByUsername(adminUsername)
                 .orElseThrow(() -> new EntityNotFoundException("Admin not found"));
-
         Charge charge = new Charge();
-        charge.setStudent(student);
-        charge.setSubscriptionPlan(plan);
-        charge.setGroup(group);
+        charge.setStudentId(studentId);
+        charge.setSubscriptionPlanId(planId);
+        charge.setGroupId(groupId);
         charge.setAmount(plan.getPrice());
         charge.setPeriod(period.withDayOfMonth(1));
         charge.setPaid(false);
@@ -70,11 +67,30 @@ public class ChargeService {
     public void deleteCharge(Long id) {
         Charge charge = chargeRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Charge not found"));
-
         if (charge.isPaid()) {
             throw new IllegalArgumentException("Нельзя удалить уже оплаченное начисление");
         }
-
         chargeRepository.delete(charge);
+    }
+    @Transactional
+    public void createMonthlyCharges(){
+        LocalDate period = LocalDate.now().withDayOfMonth(1);
+        List<MonthlyChargeStudentProjection> students = chargeRepository.findAllMonthlyChargeStudents(period);
+        if (students.isEmpty()) {
+            return;
+        }
+        List<Charge> charges = students.stream()
+                .map(s -> {
+                    Charge charge = new Charge();
+                    charge.setStudentId(s.getStudentId());
+                    charge.setGroupId(s.getGroupId());
+                    charge.setSubscriptionPlanId(s.getSubscriptionPlanId());
+                    charge.setAmount(s.getPrice());
+                    charge.setPeriod(period);
+                    charge.setPaid(false);
+                    return charge;
+                })
+                .toList();
+        chargeRepository.saveAll(charges);
     }
 }
