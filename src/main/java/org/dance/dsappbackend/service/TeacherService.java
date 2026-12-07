@@ -5,6 +5,7 @@ import jakarta.transaction.Transactional;
 import org.dance.dsappbackend.dto.CreateTeacherDto;
 import org.dance.dsappbackend.dto.CreatedUserDto;
 import org.dance.dsappbackend.dto.TeacherDto;
+import org.dance.dsappbackend.entity.Branch;
 import org.dance.dsappbackend.entity.Teacher;
 import org.dance.dsappbackend.entity.User;
 import org.dance.dsappbackend.mapper.TeacherMapper;
@@ -33,8 +34,11 @@ public class TeacherService {
     }
 
     public TeacherDto findById(Long id) {
+        return teacherMapper.toTeacherDto(findEntityById(id));
+    }
+
+    public Teacher findEntityById(Long id) {
         return teacherRepository.findById(id)
-                .map(teacherMapper::toTeacherDto)
                 .orElseThrow(() -> new EntityNotFoundException("Teacher with id=" + id + " not found."));
 
     }

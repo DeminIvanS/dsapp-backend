@@ -1,5 +1,6 @@
 package org.dance.dsappbackend.service;
 
+import jakarta.persistence.Entity;
 import jakarta.persistence.EntityNotFoundException;
 import org.dance.dsappbackend.dto.CreateGroupDto;
 import org.dance.dsappbackend.dto.GroupDto;
@@ -20,29 +21,32 @@ import java.util.List;
 @Service
 public class GroupService {
 
-
     private final GroupRepository groupRepository;
-    private final BranchRepository branchRepository;
-    private final TeacherRepository teacherRepository;
-    private final SubscriptionPlanRepository planRepository;
     private final GroupMapper groupMapper;
+    private final BranchService branchService;
+
+    private final TeacherService teacherService;
+
+    private final SubscriptionPlanService planService;
 
     public GroupService(GroupRepository groupRepository,
-                        BranchRepository branchRepository,
-                        TeacherRepository teacherRepository,
-                        SubscriptionPlanRepository planRepository,
-                        GroupMapper groupMapper) {
+                        GroupMapper groupMapper,
+                        BranchService branchService,
+                        TeacherService teacherService,
+                        SubscriptionPlanService planService) {
         this.groupRepository = groupRepository;
-        this.branchRepository = branchRepository;
-        this.teacherRepository = teacherRepository;
-        this.planRepository = planRepository;
         this.groupMapper = groupMapper;
+        this.branchService = branchService;
+        this.teacherService = teacherService;
+        this.planService = planService;
     }
 
     public GroupDto findById(Long id){
+        return groupMapper.toGroupDto(findEntityById(id));
 
+    }
+    public Group findEntityById(Long id){
         return groupRepository.findById(id)
-                .map(groupMapper::toGroupDto)
                 .orElseThrow(()->new EntityNotFoundException("Group with id=" +id+" not found."));
 
     }
@@ -55,36 +59,31 @@ public class GroupService {
     }
     @Transactional
     public GroupDto create(CreateGroupDto dto){
-        Branch branch = branchRepository.findById(dto.branchId())
-                .orElseThrow(()-> new EntityNotFoundException("Branch not found"));
-        Teacher teacher = teacherRepository.findById(dto.teacherId())
-                .orElseThrow(()-> new EntityNotFoundException("Teacher not found"));
-        var entity = groupMapper.toGroupEntity(dto,teacher,branch);
+        Branch branch = branchService.findEntityById(dto.branchId());
+        Teacher teacher = teacherService.findEntityById(dto.teacherId());
+        Group entity = groupMapper.toGroupEntity(dto,teacher,branch);
         return groupMapper.toGroupDto(groupRepository.save(entity));
     }
     @Transactional
     public void update(Long id, CreateGroupDto dto){
-
-        Branch branch = branchRepository.findById(dto.branchId())
-                .orElseThrow(()-> new EntityNotFoundException("Branch not found"));
-        Teacher teacher = teacherRepository.findById(dto.teacherId())
-                .orElseThrow(()-> new EntityNotFoundException("Teacher not found"));
-        var entity = groupMapper.toGroupEntity(dto, teacher, branch);
+        findEntityById(id);
+        Branch branch = branchService.findEntityById(dto.branchId());
+        Teacher teacher = teacherService.findEntityById(dto.teacherId());
+        Group entity = groupMapper.toGroupEntity(dto, teacher, branch);
         entity.setId(id);
         groupRepository.save(entity);
     }
     @Transactional
     public void delete(Long id){
+        findEntityById(id);
         groupRepository.deleteById(id);
     }
     @Transactional
     public void addSubscriptionPlan(Long groupId, Long planId){
-        Group group = groupRepository.findById(groupId).
-                orElseThrow(()-> new EntityNotFoundException("Group with id=" +groupId+" not found."));
-        SubscriptionPlan plan = planRepository.findById(planId).
-                orElseThrow(()-> new EntityNotFoundException("Plan with id=" +planId+" not found."));
-        if(!plan.isActive()) throw  new IllegalArgumentException("Нельзя привязать неактивный план подписки");
-        boolean alreadyExists = group.getSubscriptionPlans().stream().anyMatch(g->g.getId().equals(planId));
+        Group group = findEntityById(groupId);
+        SubscriptionPlan plan = planService.findEntityById(planId);
+        if(!plan.isActive()) {throw  new IllegalArgumentException("Нельзя привязать неактивный план подписки");}
+        boolean alreadyExists = group.getSubscriptionPlans().stream().anyMatch(p->p.getId().equals(planId));
         if(alreadyExists){
             throw new IllegalArgumentException("Этот план подписки уже привязан к группе");
         }
@@ -93,6 +92,6 @@ public class GroupService {
 
     }
 
-    }
+}
 
 
