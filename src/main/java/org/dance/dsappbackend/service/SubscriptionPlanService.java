@@ -25,10 +25,12 @@ public class SubscriptionPlanService {
 
 
     public SubscriptionPlanDto findById(Long id) {
-        return planRepository.findById(id)
-                .map(planMapper::toSubscriptionPlanDto)
-                .orElseThrow(() -> new EntityNotFoundException("Subscription plan with id=" + id + " not found."));
+        return planMapper.toSubscriptionPlanDto(findEntityById(id));
+    }
 
+    public SubscriptionPlan findEntityById(Long id) {
+        return planRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Subscription plan with id=" + id + " not found."));
     }
 
     public List<SubscriptionPlanDto> findByIsActive(boolean isActive) {

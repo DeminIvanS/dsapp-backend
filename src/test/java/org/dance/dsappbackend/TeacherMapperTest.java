@@ -57,11 +57,11 @@ public class TeacherMapperTest {
         TeacherDto result = teacherMapper.toTeacherDto(teacher);
         // Then
         assertNotNull(result);
-        assertEquals(3L, result.getId());
-        assertEquals(2L, result.getUserId(), "ok");
-        assertEquals("Pavel", result.getFirstName());
-        assertEquals("Pavlov", result.getLastName());
-        assertEquals("Petrovich", result.getPatronymic());
-        assertEquals(now, result.getCreatedAt());
+        assertEquals(3L, result.id());
+        assertEquals(2L, result.userId(), "ok");
+        assertEquals("Pavel", result.firstName());
+        assertEquals("Pavlov", result.lastName());
+        assertEquals("Petrovich", result.patronymic());
+        assertEquals(now, result.createdAt());
     }
 }

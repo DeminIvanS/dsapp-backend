@@ -21,10 +21,11 @@ public class BranchService {
         this.branchMapper = branchMapper;
     }
     public BranchDto findById(Long id){
-        return branchRepository.findById(id)
-                .map(branchMapper::toBranchDto)
-                .orElseThrow(()->new EntityNotFoundException("Branch with id=" +id+" not found."));
+        return branchMapper.toBranchDto(findEntityById(id));
+    }
 
+    public Branch findEntityById(Long id){
+        return branchRepository.findById(id).orElseThrow(()->new EntityNotFoundException("Branch with id=" +id+" not found."));
     }
 
     public List<BranchDto> findAll(){
