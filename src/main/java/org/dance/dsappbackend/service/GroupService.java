@@ -24,9 +24,7 @@ public class GroupService {
     private final GroupRepository groupRepository;
     private final GroupMapper groupMapper;
     private final BranchService branchService;
-
     private final TeacherService teacherService;
-
     private final SubscriptionPlanService planService;
 
     public GroupService(GroupRepository groupRepository,
