@@ -68,6 +68,7 @@ public class AuthServiceTest {
     @Test
     void createUserAlreadyExistsTest(){
 
+
         RegisterRequest request = new RegisterRequest("vova", "KID-123456", Role.ROLE_STUDENT);
         when(userRepository.existsByUsername("vova")).thenReturn(true);
 
@@ -81,12 +82,13 @@ public class AuthServiceTest {
 
         User mockUser = new User();
         mockUser.setUsername("vova");
+        mockUser.setRole(Role.ROLE_STUDENT);
         org.springframework.test.util.ReflectionTestUtils.setField(mockUser,"shouldChangePassword", true);
 
         when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class))).thenReturn(null);
         when(userRepository.findByUsername("vova")).thenReturn(Optional.of(mockUser));
 
-        when(jwtTokenProvider.generateAccessToken("vova", true)).thenReturn("access-token");
+        when(jwtTokenProvider.generateAccessToken("vova", true, Role.ROLE_STUDENT)).thenReturn("access-token");
         when(jwtTokenProvider.generateRefreshToken("vova")).thenReturn("refresh-token");
 
         AuthResponse response = authService.login(request);
@@ -119,13 +121,14 @@ public class AuthServiceTest {
 
         User mockUser = new User();
         mockUser.setUsername("vova");
+        mockUser.setRole(Role.ROLE_STUDENT);
         org.springframework.test.util.ReflectionTestUtils.setField(mockUser, "shouldChangePassword", false);
 
         when(jwtTokenProvider.isRefreshTokenValid("valid-refresh-token")).thenReturn(true);
         when(jwtTokenProvider.extractUsername("valid-refresh-token")).thenReturn("vova");
         when(userRepository.findByUsername("vova")).thenReturn(Optional.of(mockUser));
 
-        when(jwtTokenProvider.generateAccessToken("vova", false)).thenReturn("new-access");
+        when(jwtTokenProvider.generateAccessToken("vova", false, Role.ROLE_STUDENT)).thenReturn("new-access");
         when(jwtTokenProvider.generateRefreshToken("vova")).thenReturn("new-refresh");
 
         AuthResponse response = authService.refresh(request);

@@ -49,6 +49,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = extractTokenFromRequest(request);
 
         if (token != null && jwtTokenProvider.isAccessTokenValid(token)) {
+            if(jwtTokenProvider.isPasswordChangeRequired(token)
+            && !request.getRequestURI().equals("/api/users/me/change-password")){
+                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"error\": \"Необходимо сменить временный пароль\"}");
+                return;
+            }
             String username = jwtTokenProvider.extractUsername(token);
             UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 

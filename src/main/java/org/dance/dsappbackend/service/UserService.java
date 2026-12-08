@@ -2,10 +2,7 @@ package org.dance.dsappbackend.service;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
-import org.dance.dsappbackend.dto.CreateStudentDto;
-import org.dance.dsappbackend.dto.CreateTeacherDto;
-import org.dance.dsappbackend.dto.CreatedUserDto;
-import org.dance.dsappbackend.dto.ResetPasswordResponse;
+import org.dance.dsappbackend.dto.*;
 import org.dance.dsappbackend.entity.User;
 import org.dance.dsappbackend.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -44,5 +41,25 @@ public class UserService {
         userRepository.save(user);
 
         return new ResetPasswordResponse(user.getUsername(), newTempPassword);
+    }
+    @Transactional
+    public void changePassword(String username, ChangePasswordRequest request) {
+        if (request == null || request.currentPassword() == null || request.currentPassword().isBlank()) {
+            throw new IllegalArgumentException("Current password is required");
+        }
+        if (request.newPassword() == null || request.newPassword().isBlank()) {
+            throw new IllegalArgumentException("New password must not be empty");
+        }
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new EntityNotFoundException("User not found: " + username));
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
+            throw new IllegalArgumentException("Incorrect current password");
+        }
+        if (passwordEncoder.matches(request.newPassword(), user.getPassword())) {
+            throw new IllegalArgumentException("The new password must be different from the current one");
+        }
+        user.setPassword(passwordEncoder.encode(request.newPassword()));
+        user.setShouldChangePassword(false);
+        userRepository.save(user);
     }
 }
