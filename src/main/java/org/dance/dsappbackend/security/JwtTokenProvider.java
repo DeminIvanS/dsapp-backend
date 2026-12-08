@@ -3,6 +3,7 @@ package org.dance.dsappbackend.security;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import org.dance.dsappbackend.enums.Role;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -33,6 +34,7 @@ public class JwtTokenProvider {
     private static final Logger log = LoggerFactory.getLogger(JwtTokenProvider.class);
 
     private static final String CLAIM_TYPE = "type";
+    private static final String CLAIM_ROLE = "role";
     private static final String TYPE_ACCESS = "access";
     private static final String TYPE_REFRESH = "refresh";
     private static final String CLAIM_SHOULD_CHANGE_PASSWORD = "shouldChangePassword";
@@ -57,20 +59,20 @@ public class JwtTokenProvider {
         this.refreshTokenExpiration = refreshTokenExpiration;
     }
 
-    public String generateAccessToken(String username, boolean shouldChangePassword) {
-        return buildAccessToken(username, shouldChangePassword);
+    public String generateAccessToken(String username, boolean shouldChangePassword, Role role) {
+        return buildAccessToken(username, shouldChangePassword, role);
     }
 
     public String generateRefreshToken(String username) {
         return buildRefreshToken(username);
     }
 
-    private String buildAccessToken(String username, boolean shouldChangePassword) {
+    private String buildAccessToken(String username, boolean shouldChangePassword, Role role) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + accessTokenExpiration);
-
         return Jwts.builder()
                 .subject(username)
+                .claim(CLAIM_ROLE, role.name())
                 .claim(CLAIM_TYPE, TYPE_ACCESS)
                 .claim(CLAIM_SHOULD_CHANGE_PASSWORD, shouldChangePassword)
                 .issuedAt(now)
@@ -136,5 +138,9 @@ public class JwtTokenProvider {
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
+    }
+    public boolean isPasswordChangeRequired(String token) {
+        Boolean flag = parseClaims(token).get(CLAIM_SHOULD_CHANGE_PASSWORD, Boolean.class);
+        return Boolean.TRUE.equals(flag);
     }
 }

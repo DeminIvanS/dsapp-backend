@@ -93,9 +93,8 @@ public class AuthService {
     private AuthResponse issueTokens(String username) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(()->new EntityNotFoundException("User with username= " + username + " noy found" ));
-
-
-        String accessToken = jwtTokenProvider.generateAccessToken(username, user.shouldChangePassword());
+        Role role = user.getRole();
+        String accessToken = jwtTokenProvider.generateAccessToken(username, user.shouldChangePassword(),role);
         String refreshToken = jwtTokenProvider.generateRefreshToken(username);
         return new AuthResponse(accessToken, refreshToken);
     }
