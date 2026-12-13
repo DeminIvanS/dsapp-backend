@@ -139,8 +139,4 @@ public class JwtTokenProvider {
                 .parseSignedClaims(token)
                 .getPayload();
     }
-    public boolean isPasswordChangeRequired(String token) {
-        Boolean flag = parseClaims(token).get(CLAIM_SHOULD_CHANGE_PASSWORD, Boolean.class);
-        return Boolean.TRUE.equals(flag);
-    }
 }
