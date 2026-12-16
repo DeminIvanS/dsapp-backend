@@ -27,6 +27,7 @@ public interface ChargeRepository extends JpaRepository<Charge, Long> {
         JOIN subscription_plans sp ON sp.id = gs.subscription_plan_id
         WHERE sp.is_active = true
           AND sp.billing_mode = 'AUTO'
+          AND g.is_active = true
           AND u.is_active = true
           AND NOT EXISTS (
               SELECT 1

@@ -19,13 +19,15 @@ public class Group {
     private Branch branch;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "teacher_id", nullable = false)
+    @JoinColumn(name = "teacher_id")
     private Teacher teacher;
 
     private String name;
 
     @Column(name = "age_range")
     private String ageRange;
+    @Column(name = "is_active", nullable = false)
+    private boolean isActive = true;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
@@ -45,7 +47,6 @@ public class Group {
 
     public Group() {
     }
-
     public Long getId() {
         return id;
     }
@@ -72,6 +73,9 @@ public class Group {
 
     public String getName() {
         return name;
+    }
+    public boolean isActive() {
+        return isActive;
     }
 
     public void setName(String name) {
@@ -108,6 +112,10 @@ public class Group {
 
     public void setSubscriptionPlans(List<SubscriptionPlan> subscriptionPlans) {
         this.subscriptionPlans = subscriptionPlans;
+    }
+
+    public void setActive(boolean active) {
+        isActive = active;
     }
 }
 

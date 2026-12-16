@@ -32,6 +32,8 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         return org.springframework.security.core.userdetails.User.builder()
                 .username(user.getUsername())
                 .password(user.getPassword())
+                .disabled(!user.isActive())
+                .disabled(!user.isActive())
                 .authorities(List.of(new SimpleGrantedAuthority(user.getRole().name())))
                 .build();
     }

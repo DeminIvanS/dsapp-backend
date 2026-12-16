@@ -58,6 +58,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             Optional<User> userOptional = userRepository.findByUsername(username);
             if (userOptional.isPresent()) {
                 User user = userOptional.get();
+                if (!user.isActive()) {
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    response.setContentType("application/json;charset=UTF-8");
+                    response.getWriter().write("{\"error\": \"User account is deactivated\"}");
+                    return;
+                }
                 if (user.shouldChangePassword() &&
                         !request.getRequestURI().equals("/api/users/me/change-password")) {
                     response.setStatus(HttpServletResponse.SC_FORBIDDEN);

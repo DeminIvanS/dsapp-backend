@@ -10,5 +10,6 @@ public record TeacherDto(
         String firstName,
         String lastName,
         String patronymic,
+        boolean isActive,
         LocalDateTime createdAt) {
 }
