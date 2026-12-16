@@ -6,13 +6,14 @@ teachers,
 students,
 halls,
 groups,
+group_subscriptions,
 student_groups,
 schedule_templates,
 classes,
 attendance,
 charges,
 payments,
-payment_charges;
+payment_charges CASCADE;
 
 CREATE TABLE if not exists users (
                        id BIGSERIAL PRIMARY KEY,
@@ -76,9 +77,10 @@ CREATE TABLE if not exists halls (
 CREATE TABLE if not exists groups (
                         id BIGSERIAL PRIMARY KEY,
                         branch_id BIGINT NOT NULL,
-                        teacher_id BIGINT NOT NULL,
+                        teacher_id BIGINT,
                         name VARCHAR(100) NOT NULL,
                         age_range VARCHAR(50),
+                        is_active BOOLEAN NOT NULL DEFAULT TRUE,
                         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                         CONSTRAINT fk_groups_branch FOREIGN KEY (branch_id) REFERENCES branches(id) ON DELETE RESTRICT,
                         CONSTRAINT fk_groups_teacher FOREIGN KEY (teacher_id) REFERENCES teachers(id) ON DELETE RESTRICT

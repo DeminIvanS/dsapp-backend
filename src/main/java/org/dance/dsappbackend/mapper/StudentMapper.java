@@ -34,6 +34,7 @@ public class StudentMapper {
                 student.getParentName(),
                 student.getPhone(),
                 student.getReferralSource(),
+                student.getUser().isActive(),
                 student.getCreatedAt()
         );
     }

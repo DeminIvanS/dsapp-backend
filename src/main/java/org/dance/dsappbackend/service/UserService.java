@@ -34,7 +34,9 @@ public class UserService {
     public ResetPasswordResponse resetPassword(Long userId){
         User user = userRepository.findById(userId)
                 .orElseThrow(()-> new EntityNotFoundException("User with id=" + userId + " not found"));
-
+        if (!user.isActive()) {
+            throw new IllegalArgumentException("Cannot reset password for a deactivated user");
+        }
         String newTempPassword = passwordGenerator.generatePassword();
         user.setPassword(passwordEncoder.encode(newTempPassword));
         user.setShouldChangePassword(true);

@@ -6,7 +6,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.dance.dsappbackend.dto.CreateGroupDto;
 import org.dance.dsappbackend.dto.GroupDto;
 import org.dance.dsappbackend.service.GroupService;
-import org.dance.dsappbackend.service.SubscriptionPlanService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -52,11 +51,18 @@ public class GroupsController {
        groupService.update(id,dto);
     }
 
-    @DeleteMapping("/{id}")
+    @PatchMapping("/{id}/deactivate")
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Удалить группу по id", description = "удаляет группу, доступно только для ROLE_ADMIN")
-    public void delete(@PathVariable Long id) {
-        groupService.delete(id);
+    @Operation(summary = "Деактивировать группу по id", description = "Деактивирует группу, доступно только для ROLE_ADMIN")
+    public void deactivate(@PathVariable Long id) {
+        groupService.deactivate(id);
+    }
+
+    @PatchMapping("/{id}/restore")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Восстановить группу по id", description = "Восстанавливает группу, доступно только для ROLE_ADMIN")
+    public void restore(@PathVariable Long id) {
+        groupService.restore(id);
     }
 
     @PostMapping("/{groupId}/subscription-plans/{planId}")

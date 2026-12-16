@@ -22,9 +22,10 @@ public class GroupMapper {
         return new GroupDto(
                 group.getId(),
                 group.getBranch().getId(),
-                group.getTeacher().getId(),
+                group.getTeacher() != null ? group.getTeacher().getId() : null,
                 group.getName(),
                 group.getAgeRange(),
+                group.isActive(),
                 group.getCreatedAt());
     }
 }

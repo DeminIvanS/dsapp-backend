@@ -34,20 +34,26 @@ public class ChargeService {
     @Transactional
     public Long createCharge(Long studentId, Long planId, Long groupId, LocalDate period, String adminUsername) {
         if (period == null) {
-            throw new IllegalArgumentException("Расчетный период обязателен");
+            throw new IllegalArgumentException("A calculation period is required.");
         }
-        studentRepository.findById(studentId)
+        Student student = studentRepository.findById(studentId)
                 .orElseThrow(() -> new EntityNotFoundException("Student not found"));
+        if (!student.getUser().isActive()) {
+            throw new IllegalArgumentException("Cannot create charge for a deactivated student");
+        }
 
         SubscriptionPlan plan = planRepository.findById(planId)
                 .orElseThrow(() -> new EntityNotFoundException("Subscription plan not found"));
         if (!plan.isActive()) {
-            throw new IllegalArgumentException("Нельзя начислить архивный тариф");
+            throw new IllegalArgumentException("It is not possible to apply an archived tariff plan.");
         }
 
         if (groupId != null) {
-            groupRepository.findById(groupId)
+            Group group = groupRepository.findById(groupId)
                     .orElseThrow(() -> new EntityNotFoundException("Group not found"));
+            if (!group.isActive()) {
+                throw new IllegalArgumentException("You cannot create an accrual for an inactive group.");
+            }
         }
         User admin = userRepository.findByUsername(adminUsername)
                 .orElseThrow(() -> new EntityNotFoundException("Admin not found"));

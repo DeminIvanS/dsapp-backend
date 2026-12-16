@@ -1,6 +1,5 @@
 package org.dance.dsappbackend.service;
 
-
 import jakarta.persistence.EntityNotFoundException;
 import org.dance.dsappbackend.dto.AuthResponse;
 import org.dance.dsappbackend.dto.LoginRequest;
@@ -11,6 +10,7 @@ import org.dance.dsappbackend.enums.Role;
 import org.dance.dsappbackend.repository.UserRepository;
 import org.dance.dsappbackend.security.JwtTokenProvider;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;

@@ -25,6 +25,7 @@ public class TeacherMapper {
                 teacher.getFirstName(),
                 teacher.getLastName(),
                 teacher.getPatronymic(),
+                teacher.getUser().isActive(),
                 teacher.getCreatedAt());
     }
     public User toUserEntity(CreateTeacherDto dto, String password){

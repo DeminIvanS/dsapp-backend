@@ -6,6 +6,7 @@ import org.dance.dsappbackend.dto.CreateStudentDto;
 import org.dance.dsappbackend.dto.CreatedUserDto;
 import org.dance.dsappbackend.dto.StudentDto;
 import org.dance.dsappbackend.entity.Student;
+import org.dance.dsappbackend.entity.Teacher;
 import org.dance.dsappbackend.entity.User;
 import org.dance.dsappbackend.mapper.StudentMapper;
 import org.dance.dsappbackend.repository.StudentRepository;
@@ -64,9 +65,25 @@ public class StudentService {
 
         studentRepository.save(student);
     }
-
-    public void delete(Long id) {
-        studentRepository.deleteById(id);
+    @Transactional
+    public void deactivate(Long id) {
+        Student student = studentRepository.findById(id)
+                .orElseThrow(()-> new EntityNotFoundException("User not found"));
+        if(!student.getUser().isActive()){
+            throw new IllegalArgumentException("The student has already been deactivated");
+        }
+        student.getUser().setActive(false);
+        studentRepository.save(student);
+    }
+    @Transactional
+    public void restore(Long id) {
+        Student student = studentRepository.findById(id)
+                .orElseThrow(()-> new EntityNotFoundException("User not found"));
+        if(student.getUser().isActive()){
+            throw new IllegalArgumentException("The student has already been activated");
+        }
+        student.getUser().setActive(true);
+        studentRepository.save(student);
     }
     public void updateEntityFromDto(StudentDto dto, Student student) {
         student.setFirstName(dto.firstName());

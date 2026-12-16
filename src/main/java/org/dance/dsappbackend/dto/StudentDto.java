@@ -13,6 +13,7 @@ public record StudentDto(
         String parentName,
         String phone,
         String referralSource,
+        boolean isActive,
         LocalDateTime createdAt) {
 
 
